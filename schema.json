@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ModModel",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "ElementsSettings": {
+          "$ref": "#/$defs/ElementsSettings"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "ElementsSettings"
+      ]
+    }
+  ],
+  "$defs": {
+    "ElementsSettings": {
+      "type": "object"
+    }
+  }
+}

@@ -1,0 +1,38 @@
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>TITLE</title>
+    <style id="gameplay-styles">
+        html,
+        body,
+        canvas {
+            margin: 0px;
+            padding: 0px;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            position: absolute;
+            background: black;
+            z-index: 0;
+        }
+    </style>
+</head>
+
+<body>
+<canvas id="glcanvas" tabindex='1'></canvas>
+<div id="panic" style="display: block">
+    <button id="copy-log">Copy Log to clipboard</button>
+    <div id="panic-text"></div>
+    <details style="border: 1px solid black;border-radius: 0.3em;padding: 0 0.5em;">
+        <summary style="cursor: pointer;user-select: none;">Reveal full error log</summary>
+        <code id="panic-full" style="margin-top: 1em"></code>
+    </details>
+</div>
+<script src="./gl.js"></script>
+<script src="./sapp-jsutils.js"></script>
+<script src="./quad-snd.js"></script>
+<script src="./quad-net.js"></script>
+<script src="./game.js"></script>
+<script>load("game.wasm");</script>
+</body>

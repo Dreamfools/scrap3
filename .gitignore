@@ -1,0 +1,12 @@
+# build
+/target
+
+# tooling
+.direnv
+.idea
+
+game.log
+game.previous.log
+tree.txt
+crash.log
+world.json

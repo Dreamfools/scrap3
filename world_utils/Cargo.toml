@@ -1,0 +1,18 @@
+[package]
+name = "world_utils"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+bon = { workspace = true }
+hecs = { workspace = true, features = ["row-serialize"] }
+inventory = { workspace = true }
+paste = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+utils = { workspace = true }
+
+[lints]
+workspace = true

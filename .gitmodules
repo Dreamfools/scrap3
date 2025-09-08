@@ -1,0 +1,6 @@
+[submodule "palettevec"]
+	path = palettevec
+	url = git@github.com:juh9870/palettevec.git
+[submodule "doryen-fov"]
+	path = doryen-fov
+	url = git@github.com:juh9870/doryen-fov.git

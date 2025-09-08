@@ -1,0 +1,58 @@
+[package]
+name = "game"
+version = "0.1.0"
+edition = "2024"
+
+
+[dependencies]
+color-backtrace = { workspace = true }
+fs-err = { workspace = true }
+glam = { workspace = true, features = ["serde"] }
+hecs = { workspace = true, features = ["macros", "row-serialize"] }
+inline_tweak = { workspace = true }
+inventory = { workspace = true }
+macroquad = { workspace = true, features = ["backtrace"] }
+rand = { workspace = true, default-features = false, features = ["os_rng"] }
+rand_pcg = { workspace = true, features = ["serde"] }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+termcolor = { workspace = true }
+tracing = { workspace = true }
+tracing-log = { workspace = true }
+tracing-subscriber = { workspace = true, features = ["env-filter", "fmt", "json"] }
+yakui = { workspace = true }
+yakui-macroquad = { workspace = true }
+utils = { workspace = true }
+assets = { workspace = true }
+thiserror = { workspace = true }
+miette = { workspace = true, features = ["fancy-no-syscall"] }
+schemars = { workspace = true }
+facet = { workspace = true }
+assets_manager = { workspace = true }
+registry = { workspace = true }
+world_utils = { workspace = true }
+ndshape = { workspace = true }
+polonius-the-crab = { workspace = true }
+bitvec = { workspace = true, features = ["serde"] }
+lockfree-object-pool = { workspace = true }
+parking_lot = { workspace = true }
+weighted_rand = { workspace = true }
+tinyvec = { workspace = true }
+itertools = { workspace = true }
+auto_ops = { workspace = true }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+backtrace-on-stack-overflow = { workspace = true, optional = true }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+getrandom = { workspace = true }
+sapp-jsutils = { workspace = true }
+tracing = { workspace = true }
+
+[lints]
+workspace = true
+
+[features]
+default = []
+# Enables backtrace-on-stack-overflow ONLY on linux machines when debug assertions are enabled
+backtrace-on-stack-overflow = ["dep:backtrace-on-stack-overflow"]
