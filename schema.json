@@ -5,6 +5,18 @@
     {
       "type": "object",
       "properties": {
+        "Element": {
+          "$ref": "#/$defs/Entry%3CElement%3E"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "Element"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
         "ElementsSettings": {
           "$ref": "#/$defs/ElementsSettings"
         }
@@ -13,11 +25,226 @@
       "required": [
         "ElementsSettings"
       ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "BoardSettings": {
+          "$ref": "#/$defs/BoardSettings"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "BoardSettings"
+      ]
     }
   ],
   "$defs": {
+    "BoardSettings": {
+      "type": "object",
+      "properties": {
+        "size": {
+          "$ref": "#/$defs/UVec2"
+        }
+      },
+      "required": [
+        "size"
+      ]
+    },
+    "ColorDataSerialized": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "format": "float"
+          },
+          "maxItems": 4,
+          "minItems": 4
+        },
+        {
+          "type": "object",
+          "properties": {
+            "a": {
+              "type": "number",
+              "format": "float"
+            },
+            "b": {
+              "type": "number",
+              "format": "float"
+            },
+            "g": {
+              "type": "number",
+              "format": "float"
+            },
+            "r": {
+              "type": "number",
+              "format": "float"
+            }
+          },
+          "required": [
+            "r",
+            "g",
+            "b",
+            "a"
+          ]
+        }
+      ]
+    },
+    "ColorModel": {
+      "$ref": "#/$defs/ColorDataSerialized"
+    },
+    "ElementId": {
+      "type": "string"
+    },
     "ElementsSettings": {
-      "type": "object"
+      "type": "object",
+      "properties": {
+        "palette": {
+          "$ref": "#/$defs/WeightedElementIdCollection"
+        }
+      },
+      "required": [
+        "palette"
+      ]
+    },
+    "Entry<Element>": {
+      "type": "object",
+      "properties": {
+        "gem_sprite": {
+          "$ref": "#/$defs/SpriteData"
+        },
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "gem_sprite"
+      ]
+    },
+    "SpriteData": {
+      "description": "Sprite data, currently contains texture and an optional tint\n\nCan be deserialized from various formats\n- A plain string with texture name\n- An object with `sprite` and `tint` fields\n- An object with `tilemap`, `index` and `tint` fields",
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "sprite": {
+              "type": "string"
+            },
+            "tint": {
+              "$ref": "#/$defs/ColorModel",
+              "default": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            }
+          },
+          "required": [
+            "sprite"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "index": {
+              "$ref": "#/$defs/UVec2"
+            },
+            "tilemap": {
+              "type": "string"
+            },
+            "tint": {
+              "$ref": "#/$defs/ColorModel",
+              "default": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            }
+          },
+          "required": [
+            "tilemap",
+            "index"
+          ]
+        }
+      ]
+    },
+    "UVec2": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "x": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "y": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "x",
+            "y"
+          ]
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          },
+          "maxItems": 2,
+          "minItems": 2
+        }
+      ]
+    },
+    "WeightedElementId": {
+      "type": "object",
+      "properties": {
+        "item": {
+          "$ref": "#/$defs/ElementId"
+        },
+        "weight": {
+          "type": "number",
+          "format": "float",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "item",
+        "weight"
+      ]
+    },
+    "WeightedElementIdCollection": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/WeightedElementId"
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number",
+            "format": "float",
+            "minimum": 0
+          }
+        }
+      ]
     }
   }
 }

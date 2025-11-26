@@ -15,9 +15,10 @@ pub struct WeightedItem<T> {
     pub weight: FiniteNonNegative<f32>,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Facet)]
 pub struct WeightedCollection<T> {
     items: Vec<WeightedItem<T>>,
+    #[facet(opaque)]
     wt: WalkerTable,
 }
 
@@ -44,62 +45,7 @@ impl<T> WeightedCollection<T> {
 }
 
 const _: () = {
-    /// SAFETY: This was expanded from the `Facet` derive macro, but `wt`
-    /// field was changed to use `shape_of_opaque`
-    unsafe impl<'__facet, T> ::facet::Facet<'__facet> for WeightedCollection<T>
-    where
-        T: ::facet::Facet<'__facet>,
-    {
-        const SHAPE: &'static facet::Shape = &const {
-            let fields: &'static [facet::Field] = &const {
-                [
-                    {
-                        facet::Field::builder()
-                            .name("items")
-                            .shape(facet::shape_of(&|s: &WeightedCollection<T>| &s.items))
-                            .offset(core::mem::offset_of!(WeightedCollection<T>, items))
-                            .build()
-                    },
-                    {
-                        facet::Field::builder()
-                            .name("wt")
-                            .shape(facet::shape_of_opaque(&|s: &WeightedCollection<T>| &s.wt))
-                            .offset(core::mem::offset_of!(WeightedCollection<T>, wt))
-                            .build()
-                    },
-                ]
-            };
-            facet::Shape::builder_for_sized::<Self>()
-                .type_identifier("WeightedCollection")
-                .type_params(&[facet::TypeParam {
-                    name: "T",
-                    shape: || <T as ::facet::Facet>::SHAPE,
-                }])
-                .ty(facet::Type::User(facet::UserType::Struct(
-                    facet::StructType::builder()
-                        .repr(facet::Repr::default())
-                        .kind(facet::StructKind::Struct)
-                        .fields(fields)
-                        .build(),
-                )))
-                .build()
-        };
-        const VTABLE: &'static facet::ValueVTable = &const {
-            let vtable = facet::value_vtable!(Self, |f, opts| {
-            write!(f, "WeightedCollection")?;
-            if let Some(opts) = opts.for_children() {
-                write!(f, "<")?;
-                <T as ::facet::Facet>::SHAPE.vtable.type_name()(f, opts)?;
-                write!(f, ">")?;
-            } else {
-                write!(f, "<…>")?;
-            }
-            Ok(())
-        });
-            vtable
-        };
-    }
-
+    #[allow(dead_code)]
     #[derive(JsonSchema)]
     pub struct WeightedSchema<T> {
         pub item: T,
@@ -168,7 +114,9 @@ const _: () = {
 };
 
 const _: () = {
+    #[allow(dead_code)]
     #[derive(JsonSchema)]
+    #[serde(untagged)]
     enum WeightedCollectionSchema<T> {
         Vec(Vec<WeightedItem<T>>),
         Map(BTreeMap<T, FiniteNonNegative<f32>>),

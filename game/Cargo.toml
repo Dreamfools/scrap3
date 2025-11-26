@@ -9,7 +9,7 @@ color-backtrace = { workspace = true }
 fs-err = { workspace = true }
 glam = { workspace = true, features = ["serde"] }
 hecs = { workspace = true, features = ["macros", "row-serialize"] }
-inline_tweak = { workspace = true }
+inline_tweak = { workspace = true, features = ["derive"] }
 inventory = { workspace = true }
 macroquad = { workspace = true, features = ["backtrace"] }
 rand = { workspace = true, default-features = false, features = ["os_rng"] }
@@ -40,6 +40,12 @@ weighted_rand = { workspace = true }
 tinyvec = { workspace = true }
 itertools = { workspace = true }
 auto_ops = { workspace = true }
+math = { workspace = true }
+match3 = { workspace = true }
+mint = { workspace = true }
+static_assertions = { workspace = true }
+smallvec = { workspace = true, features = ["serde"] }
+ustr = { workspace = true, features = ["serde"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 backtrace-on-stack-overflow = { workspace = true, optional = true }

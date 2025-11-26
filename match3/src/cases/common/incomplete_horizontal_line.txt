@@ -1,0 +1,2 @@
+Should not match incomplete horizontal line
+rr-

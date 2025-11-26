@@ -16,7 +16,9 @@ csscolorparser = { workspace = true }
 thiserror = { workspace = true }
 facet = { workspace = true }
 glam = { workspace = true, features = ["serde"] }
+libm = { workspace = true }
 typenum = { workspace = true, features = ["const-generics"] }
+ustr = { workspace = true }
 
 [lints]
 workspace = true

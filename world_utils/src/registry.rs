@@ -71,7 +71,7 @@ impl KnownComponents {
 
     #[inline]
     #[must_use]
-    pub fn with_tag(&self, tag: &ComponentTag) -> KnownComponentsRef {
+    pub fn with_tag(&self, tag: &ComponentTag) -> KnownComponentsRef<'_> {
         self.by_tag
             .get(tag)
             .map_or(KnownComponentsRef(None), |x| KnownComponentsRef(Some(x)))

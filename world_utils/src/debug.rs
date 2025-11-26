@@ -14,7 +14,7 @@ pub fn debug_world(world: &World) -> impl Debug + '_ {
 
 #[inline]
 #[must_use]
-pub fn debug_entity(ent: EntityRef) -> impl Debug + '_ {
+pub fn debug_entity(ent: EntityRef<'_>) -> impl Debug + '_ {
     let handlers = KnownComponents::instance();
 
     EntityDebug(handlers, ent)

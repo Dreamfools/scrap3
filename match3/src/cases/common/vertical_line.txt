@@ -1,0 +1,4 @@
+Should match vertical line
+r
+r
+r

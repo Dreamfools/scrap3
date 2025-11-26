@@ -4,12 +4,13 @@ use crate::combat_scene::CombatScene;
 use crate::model::ModModel;
 use crate::scene::{FixedGameContext, FixedSceneContext, GameContext, Scene, SceneContext};
 use assets::cache::load_assets_cache;
-use macroquad::prelude::{BLACK, clear_background, get_frame_time, get_time, next_frame};
+use macroquad::prelude::{BLACK, clear_background, get_frame_time, get_time, next_frame, screen_height};
 use miette::{Diagnostic, IntoDiagnostic as _, Report};
 use registry::registry::reflect_registry::ReflectRegistry;
 use std::fmt::Display;
 use std::process::exit;
 use std::sync::atomic::Ordering;
+use inline_tweak::tweak;
 use macroquad::input::{is_key_pressed, KeyCode};
 use thiserror::Error;
 use tracing::{error, error_span};
@@ -103,6 +104,11 @@ async fn main() {
                 });
                 fixed_hot_reloaded = false;
             }
+            
+            yakui_macroquad::cfg(|yak| {
+                yak.set_scale_factor(screen_height() / tweak!(600.0));
+            });
+
 
             scene.update(SceneContext {
                 game_context: &ctx,

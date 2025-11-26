@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["assets", "game", "registry", "utils", "world_utils"]
+members = ["assets", "game", "math", "registry", "utils", "world_utils", "match3"]
 
 [workspace.dependencies]
 ahash = { version = "0.8.12", default-features = false }
@@ -13,7 +13,7 @@ facet-reflect = "0.28.0"
 foldhash = "0.1.5"
 fs-err = "3.1.1"
 getrandom = "0.3.3"
-glam = "0.27.0"
+glam = "0.30.5"
 hecs = "0.10.5"
 image = { version = "0.25.6", default-features = false }
 inline_tweak = "1.2.2"
@@ -57,12 +57,27 @@ bitvec = "1.0.1"
 typenum = "1.18.0"
 weighted_rand = { git = "https://github.com/bionicles/weighted_rand.git", rev = "7997c56cc1ccb8c426c3dba127b0e2cfd0b71e51" }
 auto_ops = "0.3.0"
+glamour = "0.18.0"
+proptest = "1.7.0"
+approx = "0.5.1"
+libm = "0.2.15"
+criterion = "0.7.0"
+insta = "1.43.2"
+rstest = "0.26.1"
+tinyrand = "0.5.0"
+nohash-hasher = "0.2.0"
+colored = "3.0.0"
+mint = "0.5.9"
+enum_decompose = { git = "https://github.com/juh9870/enum_decompose.git", rev = "v1.0.0", package = "enum_decompose" }
+static_assertions = "1.1.0"
 
 # workspace deps
 assets = { path = "assets" }
 registry = { path = "registry" }
 utils = { path = "utils" }
 world_utils = { path = "world_utils" }
+math = { path = "math" }
+match3 = { path = "match3" }
 
 [workspace.lints.clippy]
 disallowed_methods = "deny"

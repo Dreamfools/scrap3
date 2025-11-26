@@ -1,0 +1,4 @@
+Should not incomplete vertical line
+r
+r
+-

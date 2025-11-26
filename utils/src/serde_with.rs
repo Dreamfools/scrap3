@@ -8,7 +8,7 @@ pub mod opt_color {
     where
         S: Serializer,
     {
-        c.map(|c| c.to_vec()).serialize(s)
+        c.map(|c| c.to_vec().to_array()).serialize(s)
     }
 
     pub fn deserialize<'de, D>(d: D) -> Result<Option<macroquad::color::Color>, D::Error>
@@ -35,7 +35,7 @@ pub mod color {
     where
         S: Serializer,
     {
-        c.to_vec().serialize(s)
+        c.to_vec().to_array().serialize(s)
     }
 
     pub fn deserialize<'de, D>(d: D) -> Result<macroquad::color::Color, D::Error>

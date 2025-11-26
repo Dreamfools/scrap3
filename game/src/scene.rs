@@ -11,17 +11,25 @@ pub trait Scene: Send + Sync + Any {
 
 #[derive(Debug)]
 pub struct GameContext {
+    /// Total time since the start of the game in seconds
     pub time: f64,
+    /// Delta time since the last frame in seconds
     pub dt: f32,
+    /// Current frame number
     pub frame: u64,
+    /// Whether the game was just hot-reloaded
     pub just_hot_reloaded: bool,
 }
 
 #[derive(Debug)]
 pub struct FixedGameContext {
+    /// Fixed delta time for fixed updates in seconds
     pub fixed_dt: f32,
+    /// Total fixed time since the start of the game in seconds
     pub fixed_time: f64,
+    /// Current fixed update step number
     pub step: usize,
+    /// Whether the game was just hot-reloaded
     pub just_hot_reloaded: bool,
 }
 

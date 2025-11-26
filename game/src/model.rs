@@ -1,5 +1,4 @@
-use assets::common::tilemap::Tilemap;
-use assets::parsing::{load_auto, load_jsonlike_yaml};
+use assets::parsing::load_jsonlike_yaml;
 use assets_manager::{BoxedError, FileAsset};
 use facet::{Facet, Shape};
 use registry::registry::entry::Entry;
@@ -17,20 +16,17 @@ pub mod registries;
 // #[serde(tag="type", rename_all = "snake_case")]
 pub enum ModModel {
     // registries
-    // Character(Entry<character::Character>),
-    // Tilemap(Entry<Tilemap>),
-    // Terrain(Entry<terrain::Terrain>),
-    // Room(Entry<map::room::RoomModel>),
-    // SightRules(Entry<sight_options::SightRules>),
+    Element(Entry<registries::element::Element>),
     // settings
-    // RenderSettings(Singleton<settings::render_settings::RenderSettings>),
     ElementsSettings(Singleton<settings::elements_settings::ElementsSettings>),
+    BoardSettings(Singleton<settings::board_settings::BoardSettings>),
 }
 
 impl Model for ModModel {
     fn required_singletons() -> Vec<&'static Shape> {
         vec![
             &settings::elements_settings::ElementsSettings::SHAPE,
+            &settings::board_settings::BoardSettings::SHAPE,
         ]
     }
 }

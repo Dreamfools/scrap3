@@ -1,0 +1,5 @@
+Element:
+  id: "blue"
+  gem_sprite:
+    sprite: "images.circle"
+    tint: "#0055FF"

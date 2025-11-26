@@ -1,0 +1,25 @@
+---
+source: match3/src/tests.rs
+expression: "variants[0].1"
+---
+Should not combine neighboring groups when merge_neighbours=false
+Board: 
+╭─────╮
+│rrr--│
+│--rrr│
+╰─────╯
+Match #0 - r:
+╭─────╮
+│rrr  │
+│     │
+╰─────╯
+Match #1 - r:
+╭─────╮
+│     │
+│  rrr│
+╰─────╯
+Remaining cells:
+╭─────╮
+│   --│
+│--   │
+╰─────╯

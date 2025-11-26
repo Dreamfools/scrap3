@@ -1,2 +1,7 @@
 ElementsSettings:
-  a: 1
+  palette:
+    red: 1
+    green: 1
+    blue: 1
+    yellow: 1
+    purple: 1

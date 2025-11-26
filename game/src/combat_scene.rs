@@ -1,10 +1,30 @@
-use crate::Registry;
-use crate::scene::{GameContext, Scene, SceneContext};
-use registry::registry::id::{RawId};
-use tracing::instrument;
-use world_utils::checks::{Halt, HaltResult, check_unregistered_components};
+use crate::combat_scene::ui::{board, BoardViewSize};
+use crate::combat_scene::world::components::animations::data::AnimationStart;
+use crate::combat_scene::world::components::animations::timeline::Timeline;
+use crate::combat_scene::world::components::animations::update_animations;
+use crate::combat_scene::world::components::animations::variants::pin_to_grid::PinToGridAnimation;
+use crate::combat_scene::world::components::board_position::BoardGridPosition;
+use crate::combat_scene::world::components::board_view_position::BoardViewPosition;
+use crate::combat_scene::world::components::ui_renderable::{BoardRenderable, BoardZOrder};
+use crate::combat_scene::world::resources::BoardResource;
+use crate::combat_scene::world::rng::GameRng;
+use crate::combat_scene::world::stage::InputStage;
 use crate::combat_scene::world::CombatState;
+use crate::model::settings::board_settings::BoardSettings;
+use crate::model::settings::elements_settings::ElementsSettings;
+use crate::scene::{GameContext, Scene, SceneContext};
+use crate::Registry;
+use inline_tweak::tweak;
+use itertools::Itertools as _;
+use match3::rect_board::RectBoard;
+use math::board::CellIndex;
+use std::fmt::{Debug, Formatter};
+use std::sync::atomic::Ordering;
+use tracing::instrument;
+use world_utils::checks::{check_unregistered_components, Halt, HaltResult};
+use world_utils::serde::SerializableWorld;
 
+mod ui;
 mod world;
 
 static HALT: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
@@ -14,19 +34,83 @@ pub struct CombatScene {
     pub halted: bool,
 }
 
-pub struct GameSceneContext<'a> {
+pub struct CombatSceneContext<'a> {
     pub state: &'a mut CombatState,
     pub game_context: &'a GameContext,
     pub registry: &'a Registry,
 }
 
+impl Debug for CombatSceneContext<'_> {
+    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("CombatSceneContext")
+            .field("state", &"CombatState { .. }")
+            .field("game_context", &self.game_context)
+            .field("registry", &"Registry { .. }")
+            .finish()
+    }
+}
+
 impl CombatScene {
     pub fn new(reg: &Registry) -> Self {
         world::init();
+        let mut world = SerializableWorld::default();
+        let mut rng = GameRng::default();
+        let board_settings = reg.singleton::<BoardSettings>();
+        let elements_settings = reg.singleton::<ElementsSettings>();
+
+        let mut board = BoardResource::new(RectBoard::from_fn(
+            board_settings.size.x as usize,
+            board_settings.size.y as usize,
+            |_| None,
+        ));
+
+        for (i, gem_ent) in board.gem_board.board.iter_mut().enumerate() {
+            let pos = board.math.center_at_index(CellIndex(i));
+            let element = elements_settings.palette.get(&mut rng.drops);
+            let elem_data = &reg[element];
+
+            let grid_pos = board.math.index_to_pos(CellIndex(i));
+
+            *gem_ent = Some(world.spawn((
+                BoardGridPosition(grid_pos),
+                BoardViewPosition(pos),
+                BoardRenderable {
+                    size: BoardViewSize::splat(tweak!(0.95)),
+                    z_order: BoardZOrder::Gem,
+                    flip_y: false,
+                    flip_x: false,
+                    sprite: elem_data.gem_sprite.clone(),
+                },
+            )));
+        }
+        let mut state = CombatState {
+            world,
+            board,
+            rng,
+            stage: InputStage::WaitingForInput,
+        };
+
+        for gem in state.board.board.iter().flatten().copied().collect_vec() {
+            Timeline::play::<PinToGridAnimation>(
+                &mut CombatSceneContext {
+                    state: &mut state,
+                    game_context: &GameContext {
+                        time: 0.0,
+                        dt: 0.0,
+                        frame: 0,
+                        just_hot_reloaded: false,
+                    },
+                    registry: reg,
+                },
+                gem,
+                AnimationStart::Immediate,
+                (),
+            )
+            .expect("Should be able to play pin to grid animation");
+        }
+
         Self {
-            state: CombatState {
-                world: Default::default(),
-            },
+            state,
             halted: false,
         }
     }
@@ -39,13 +123,17 @@ impl CombatScene {
         HALT.load(std::sync::atomic::Ordering::Acquire)
     }
 
-    fn with_ctx(&mut self, ctx: SceneContext, cb: impl FnOnce(&mut GameSceneContext)) {
-        let mut scene_ctx = GameSceneContext {
+    fn with_ctx<'ctx: 'me, 'me, T>(
+        &'me mut self,
+        ctx: SceneContext<'ctx>,
+        cb: impl for<'c> FnOnce(&'c mut CombatSceneContext<'c>) -> T,
+    ) -> T {
+        let mut scene_ctx = CombatSceneContext {
             state: &mut self.state,
             game_context: ctx.game_context,
             registry: ctx.registry,
         };
-        cb(&mut scene_ctx);
+        cb(&mut scene_ctx)
     }
 
     fn dump_world(&self) {
@@ -75,7 +163,12 @@ impl CombatScene {
 
         self.with_ctx(ctx, |ctx| {
             // TODO: update systems
-        });
+            InputStage::update(ctx)?;
+
+            update_animations(ctx)?;
+
+            Ok(())
+        })?;
 
         Ok(())
     }
@@ -84,6 +177,18 @@ impl CombatScene {
     fn render(&mut self, ctx: SceneContext) {
         self.with_ctx(ctx, |ctx| {
             // TODO: render systems
+            yakui_macroquad::start();
+
+            yakui::center(|| {
+                if let Err(err) = board(ctx).into_inner() {
+                    tracing::error!("{}", err);
+                    HALT.store(true, Ordering::Relaxed);
+                }
+            });
+
+            yakui_macroquad::finish();
+
+            yakui_macroquad::draw();
         });
     }
 }
